@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🍋 Build Your Lemonade Stand (UK)!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #fff9c4, #ffecb3);
+      min-height: 100vh;
+      padding: 15px;
+      color: #5d4037;
+    }
+    .container {
+      max-width: 750px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      padding: 25px;
+      text-align: center;
+    }
+    h1, h2 {
+      color: #ff9800;
+    }
+    h1 { font-size: 26px; margin: 15px 0; }
+    .emoji { font-size: 36px; display: block; margin: 10px 0; }
+    .step-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #e65100;
+      margin: 15px 0 8px;
+    }
+    .step-prompt {
+      font-size: 17px;
+      margin-bottom: 15px;
+      color: #424242;
+    }
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 12px;
+      border: 2px solid #ffd54f;
+      border-radius: 12px;
+      font-size: 16px;
+      margin: 12px 0;
+      resize: vertical;
+      background-color: #fffde7;
+    }
+    .hint {
+      font-size: 14px;
+      color: #8d6e63;
+      font-style: italic;
+      margin-top: 5px;
+    }
+    button {
+      background: #ff9800;
+      color: white;
+      border: none;
+      padding: 11px 22px;
+      font-size: 17px;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 8px;
+      font-weight: bold;
+      transition: background 0.25s;
+    }
+    button:hover {
+      background: #f57c00;
+    }
+    #bmcDiagram {
+      margin: 20px auto;
+      max-width: 650px;
+    }
+    .hidden { display: none; }
+    .progress { font-size: 14px; color: #9e9e9e; margin-bottom: 12px; }
+    #finalCanvas {
+      text-align: left;
+      background: #fff8e1;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+    .block-title {
+      font-weight: bold;
+      color: #e65100;
+      margin: 14px 0 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Start Screen with BMC Template -->
+    <div id="startScreen">
+      <div class="emoji">🍋</div>
+      <h1>Build Your Lemonade Stand (UK)!</h1>
+      <p>Start with the Business Model Canvas:</p>
+      
+      <!-- BMC Diagram -->
+      <div id="bmcDiagram">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 12px; font-weight: bold;">
+          <div style="background:#e8f5e9; padding:8px; border-radius:6px;">Key Partners</div>
+          <div style="background:#e8f5e9; padding:8px; border-radius:6px;">Key Activities</div>
+          <div style="background:#e8f5e9; padding:8px; border-radius:6px;">Key Resources</div>
+          
+          <div style="background:#c8e6c9; padding:10px; border-radius:6px; grid-column: span 3;">Value Propositions</div>
+          
+          <div style="background:#a5d6a7; padding:8px; border-radius:6px;">Customer<br>Relationships</div>
+          <div style="background:#a5d6a7; padding:8px; border-radius:6px;">Channels</div>
+          
+          <div style="background:#81c784; padding:8px; border-radius:6px; grid-column: span 2;">Customer Segments</div>
+          
+          <div style="background:#ffccbc; padding:8px; border-radius:6px;">Cost<br>Structure</div>
+          <div style="background:#ffab91; padding:8px; border-radius:6px; grid-column: span 2;">Revenue<br>Streams</div>
+        </div>
+      </div>
+      
+      <p>Now build your model step by step!</p>
+      <button onclick="startFirstPlay()">Start Building!</button>
+    </div>
+
+    <!-- Step Screen -->
+    <div id="stepScreen" class="hidden">
+      <div class="progress">Step <span id="stepNum">1</span> of 9</div>
+      <div class="step-title" id="stepTitle">Customer Segments</div>
+      <div class="step-prompt" id="stepPrompt">Who will buy your lemonade?</div>
+      <div id="hintBox" class="hint"></div>
+      <textarea id="userInput" placeholder="Type your answer..."></textarea>
+      <button onclick="goBack()" id="backBtn">← Back</button>
+      <button onclick="nextStep()">Next →</button>
+    </div>
+
+    <!-- Final Screen -->
+    <div id="finalScreen" class="hidden">
+      <div class="emoji">🎉</div>
+      <h1>Your Lemonade Stand BMC!</h1>
+      <div id="finalCanvas"></div>
+      <br/>
+      <button onclick="startNoHintPlay()">Try Again (no hints)</button>
+      <button onclick="printCanvas()">Print/Save</button>
+    </div>
+  </div>
+
+  <script>
+    // All hints updated to use £
+    const blocks = [
+      {
+        name: "Customer Segments",
+        prompt: "Who will buy your lemonade?",
+        hint: "Example: kids in the park, parents, joggers, tourists"
+      },
+      {
+        name: "Value Propositions",
+        prompt: "What makes your lemonade special?",
+        hint: "Example: fresh, cold, made with real lemons, only £1 per cup!"
+      },
+      {
+        name: "Channels",
+        prompt: "How will customers find or buy your lemonade?",
+        hint: "Example: a small stand near the playground, holding a handmade sign"
+      },
+      {
+        name: "Customer Relationships",
+        prompt: "How will you keep customers happy or coming back?",
+        hint: "Example: friendly service, ‘buy 5 get 1 free’ loyalty card"
+      },
+      {
+        name: "Revenue Streams",
+        prompt: "How do you make money?",
+        hint: "Example: sell lemonade for £1 per cup, or cookies for 50p each"
+      },
+      {
+        name: "Key Resources",
+        prompt: "What do you NEED to run your stand?",
+        hint: "Example: lemons, sugar, cups, table, ice, water jug"
+      },
+      {
+        name: "Key Activities",
+        prompt: "What will you DO every day?",
+        hint: "Example: squeeze lemons, mix syrup, set up stand, serve customers"
+      },
+      {
+        name: "Key Partnerships",
+        prompt: "Who can help you succeed?",
+        hint: "Example: your parent (buys supplies), local shop (sells lemons), park ranger"
+      },
+      {
+        name: "Cost Structure",
+        prompt: "What will cost you money?",
+        hint: "Example: lemons (£4), sugar (£1), cups (£2), ice (£1) = total ~£8"
+      }
+    ];
+
+    let answers = [];
+    let currentStep = 0;
+    let hintsEnabled = true;
+
+    function initializePlay(enableHints) {
+      answers = Array(9).fill("");
+      currentStep = 0;
+      hintsEnabled = enableHints;
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("finalScreen").classList.add("hidden");
+      document.getElementById("stepScreen").classList.remove("hidden");
+      loadStep(0);
+    }
+
+    function startFirstPlay() {
+      initializePlay(true); // First play: hints ON
+    }
+
+    function startNoHintPlay() {
+      initializePlay(false); // Replay: hints OFF
+    }
+
+    function loadStep(step) {
+      currentStep = step;
+      const block = blocks[step];
+      document.getElementById("stepTitle").textContent = block.name;
+      document.getElementById("stepPrompt").textContent = block.prompt;
+      document.getElementById("stepNum").textContent = step + 1;
+      document.getElementById("userInput").value = answers[step] || "";
+      document.getElementById("backBtn").style.display = step === 0 ? "none" : "inline-block";
+      
+      const hintBox = document.getElementById("hintBox");
+      if (hintsEnabled) {
+        hintBox.textContent = "💡 " + block.hint;
+        hintBox.style.display = "block";
+      } else {
+        hintBox.style.display = "none";
+      }
+    }
+
+    function nextStep() {
+      const input = document.getElementById("userInput").value.trim();
+      if (input === "") {
+        alert("Please type something! Even a short idea helps! 😊");
+        return;
+      }
+      answers[currentStep] = input;
+      if (currentStep < 8) {
+        loadStep(currentStep + 1);
+      } else {
+        showFinalCanvas();
+      }
+    }
+
+    function goBack() {
+      if (currentStep > 0) {
+        loadStep(currentStep - 1);
+      }
+    }
+
+    function showFinalCanvas() {
+      let html = "<h2>Your Complete Lemonade Stand Business Model 🍋</h2><br/>";
+      blocks.forEach((block, i) => {
+        html += `<span class="block-title">${block.name}:</span><br/>`;
+        html += `<span>"${answers[i]}"</span><br/><br/>`;
+      });
+      document.getElementById("finalCanvas").innerHTML = html;
+      document.getElementById("stepScreen").classList.add("hidden");
+      document.getElementById("finalScreen").classList.remove("hidden");
+    }
+
+    function printCanvas() {
+      window.print();
+    }
+  </script>
+</body>
+</html>
